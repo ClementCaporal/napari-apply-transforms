@@ -57,4 +57,16 @@ def apply_points_transforms(
     for key in ('ndim', 'property_choices'):
         meta.pop(key, None)
 
+    # Ensure every feature column has a corresponding default.
+    if 'features' in meta and 'feature_defaults' in meta:
+        features = meta['features']
+        defaults = meta['feature_defaults'].copy()
+
+        missing = features.columns.difference(defaults.index)
+        defaults = defaults.reindex(defaults.index.union(missing))
+
+        defaults.loc[missing] = None
+
+        meta['feature_defaults'] = defaults
+
     return (transformed_points, meta, layer_type)
